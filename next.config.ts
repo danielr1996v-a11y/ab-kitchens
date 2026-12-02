@@ -26,11 +26,16 @@ const nextConfig: NextConfig = {
   },
 
   /* ⚠️ sharp (העלאת תמונות במערכת) ב-Vercel: מעקב הקבצים של Turbopack
-     לא אסף את libvips - נמדד 9.11, ERR_DLOPEN_FAILED על
-     libvips-cpp.so. כאן מצרפים אותו ידנית לנתיב של מערכת הניהול */
+     לא אוסף את libvips - נמדד 9.11, ERR_DLOPEN_FAILED על
+     libvips-cpp.so. כאן מצרפים אותו ידנית לנתיב של מערכת הניהול.
+
+     ⚠️ 2.12 - המפתח הוא glob, לא נתיב. "/api/admin/[...path]" נקרא
+     כקבוצת תווים ולא התאים לשום נתיב, ולכן הצירוף לא רץ אף פעם:
+     נמדד 76 מ-100 קבצי sharp במעקב, ו-0 העלאות באתר החי מאז 10.11.
+     עם "/api/admin/*" כל קבצי sharp במעקב. לא להחזיר סוגריים מרובעים */
   serverExternalPackages: ["sharp"],
   outputFileTracingIncludes: {
-    "/api/admin/[...path]": [
+    "/api/admin/*": [
       "./node_modules/sharp/**/*",
       "./node_modules/@img/sharp-linux-x64/**/*",
       "./node_modules/@img/sharp-libvips-linux-x64/**/*",
