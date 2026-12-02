@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getArticles } from "@/lib/site/data";
-import { getCustomPages } from "@/lib/site/pages";
+import { getCustomPages, getPublishedDates } from "@/lib/site/pages";
 
 const BASE = "https://www.ab-kitchens.co.il";
 
@@ -31,8 +31,11 @@ const routes: Array<{
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  /* ⚠️ שלב 5א: המאמרים מהמערכת - מאמר חדש נכנס למפה לבד, ומאמר
+  /* ⚠️ 2.12: עד עכשיו כל הכתובות קיבלו את רגע הבנייה כ"עודכן לאחרונה".
+     תאריך שמתחלף בכל העלאה בכל העמודים הוא תאריך שגוגל מפסיק להאמין לו.
+     עכשיו: התאריך האמיתי מהמסד, ועמוד בלי תאריך יוצא בלי השדה */
+  const dates = await getPublishedDates();
+  /* שלב 5א: המאמרים מהמערכת - מאמר חדש נכנס למפה לבד, ומאמר
      שמוסתר מגוגל (noindex) לא נכנס */
   const articles = (await getArticles())
     .filter((a) => !a.seo?.noindex)
@@ -41,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = (await getCustomPages()).filter((p) => !p.noindex).map((p) => ({ path: p.path, priority: 0.6, freq: "monthly" as const }));
   return [...routes, ...articles, ...pages].map((r) => ({
     url: `${BASE}${r.path}`,
-    lastModified: now,
+    ...(dates[r.path] && { lastModified: dates[r.path] }),
     changeFrequency: r.freq,
     priority: r.priority,
   }));

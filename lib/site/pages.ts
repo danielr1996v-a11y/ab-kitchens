@@ -71,3 +71,26 @@ export const getCustomPages = cached(
   ["site-custom-pages"],
   [entriesTag("page")],
 );
+
+/**
+ * מתי כל עמוד ומאמר מפורסם עודכן לאחרונה - ל-lastModified במפת האתר.
+ *
+ * ⚠️ בעמודה יש שתי צורות: תאריך ISO, ומספר אלפיות שנייה (נמדד 2.12 -
+ * שבעה עמודים, מייבוא ישן). שתיהן נקראות כאן; ערך שלא נקרא לא נכנס.
+ */
+export const getPublishedDates = cached(
+  async (): Promise<Record<string, string>> => {
+    const { rows } = await (await db()).execute(
+      "SELECT json_extract(data, '$.path') AS path, updated_at FROM entries WHERE type IN ('page', 'article') AND status = 'publish'",
+    );
+    const out: Record<string, string> = {};
+    for (const r of rows) {
+      const raw = String(r.updated_at ?? "");
+      const date = new Date(/^\d+$/.test(raw) ? Number(raw) : raw);
+      if (r.path && !Number.isNaN(date.getTime())) out[String(r.path)] = date.toISOString();
+    }
+    return out;
+  },
+  ["site-published-dates"],
+  [entriesTag("page"), entriesTag("article")],
+);
