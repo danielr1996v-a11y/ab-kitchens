@@ -26,6 +26,8 @@ export type SiteSettings = {
   hideFromGoogle: boolean;
   /** מזהה הפיקסל של פייסבוק - מוזרק רק לעמודים הציבוריים */
   pixelId: string;
+  /** מזהה המדידה של Google Analytics 4 (G-XXXX). ריק = בלי אנליטיקס */
+  gaId: string;
   /** לאן נשלחות הפניות במייל. ריק = המייל של העסק */
   leadEmail: string;
 };
@@ -40,6 +42,9 @@ export const defaultSettings: SiteSettings = {
   whatsapp: site.whatsappNumber,
   hideFromGoogle: false,
   pixelId: "981884166678578",
+  /* 2.12: המזהה שהלקוח מסר. כברירת מחדל ולא רק במסד - כך המדידה
+     עולה עם הקוד, ואבי עדיין יכול להחליף או לרוקן מההגדרות */
+  gaId: "G-QT55H2405K",
   leadEmail: "",
 };
 
@@ -73,6 +78,8 @@ export async function saveSettings(raw: Record<string, unknown>) {
     whatsapp: /^\d{8,15}$/.test(str(raw.whatsapp, 15, "")) ? str(raw.whatsapp, 15, "") : cur.whatsapp,
     hideFromGoogle: typeof raw.hideFromGoogle === "boolean" ? raw.hideFromGoogle : cur.hideFromGoogle,
     pixelId: /^\d{0,20}$/.test(str(raw.pixelId, 20, "")) ? str(raw.pixelId, 20, "") : cur.pixelId,
+    /* המזהה נכנס לתוך תגית script - רק התבנית של גוגל עוברת */
+    gaId: /^(G-[A-Z0-9]{4,20})?$/.test(str(raw.gaId, 24, "x").toUpperCase()) ? str(raw.gaId, 24, "").toUpperCase() : cur.gaId,
     leadEmail: raw.leadEmail === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str(raw.leadEmail, 120, "")) ? str(raw.leadEmail, 120, "") : cur.leadEmail,
   };
   await (await db()).execute({

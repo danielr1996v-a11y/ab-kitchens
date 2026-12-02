@@ -88,6 +88,7 @@ export default function SettingsView() {
         <CardContent className="grid gap-4">
           <Row id="st-lead" label="לאן לשלוח פניות במייל" help="ריק = למייל העסק. הפניות נשמרות במסך 'פניות' בכל מקרה."><Input id="st-lead" dir="ltr" type="email" value={s.leadEmail} onChange={set("leadEmail")} /></Row>
           <Row id="st-px" label="מזהה הפיקסל של פייסבוק" help="ספרות בלבד. ריק = בלי פיקסל באתר."><Input id="st-px" dir="ltr" inputMode="numeric" value={s.pixelId} onChange={set("pixelId")} /></Row>
+          <Row id="st-ga" label="מזהה Google Analytics" help="בצורה G-XXXXXXXXXX. ריק = בלי אנליטיקס באתר."><Input id="st-ga" dir="ltr" value={s.gaId} onChange={set("gaId")} /></Row>
         </CardContent>
       </Card>
 

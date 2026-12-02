@@ -1,4 +1,5 @@
 import { site } from "@/lib/content";
+import { track } from "@/lib/track";
 
 /**
  * פנייה מהאתר - החוזה המשותף בין הטפסים לשרת.
@@ -84,7 +85,11 @@ export async function sendLead(input: LeadInput): Promise<LeadResult> {
   }
 
   if (emailed && saved.id) post({ emailed: saved.id }).catch(() => {});
-  return emailed || saved.id ? { ok: true } : { ok: false, error: "send-failed" };
+  const ok = emailed || Boolean(saved.id);
+  /* המרה נספרת רק כשהפנייה באמת הגיעה (נשמרה או נשלחה במייל), וכאן -
+     כדי שכל טופס באתר ייספר בלי לזכור להוסיף את זה בכל אחד */
+  if (ok) track("generate_lead", { form_location: input.source });
+  return ok ? { ok: true } : { ok: false, error: "send-failed" };
 }
 
 /**

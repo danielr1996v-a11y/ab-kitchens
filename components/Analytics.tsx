@@ -1,5 +1,6 @@
 import Script from "next/script";
 import { getSettings } from "@/lib/admin/settings";
+import TrackClicks from "@/components/TrackClicks";
 
 /**
  * Analytics - פיקסלים וכלי מדידה.
@@ -9,10 +10,39 @@ import { getSettings } from "@/lib/admin/settings";
  * יעכב את הציור הראשוני של הדף.
  */
 
-/* שלב 7: המזהה מההגדרות במערכת. ריק = בלי פיקסל בכלל */
+/* שלב 7: המזהים מההגדרות במערכת. ריק = בלי הכלי הזה בכלל */
 export default async function Analytics() {
-  const FB_PIXEL_ID = (await getSettings()).pixelId;
-  if (!FB_PIXEL_ID) return null;
+  const { pixelId, gaId } = await getSettings();
+  return (
+    <>
+      {gaId && <GoogleAnalytics id={gaId} />}
+      {pixelId && <FacebookPixel id={pixelId} />}
+    </>
+  );
+}
+
+/**
+ * Google Analytics 4 (2.12).
+ *
+ * ⚠️ רק ב-production: תצוגות מקדימות והמחשב של דניאל היו נספרים
+ * כגולשים ומזהמים את הנתונים של אבי.
+ * מעבר בין עמודים בלי טעינה מחדש נספר לבד - GA4 עוקב אחרי שינוי
+ * הכתובת (Enhanced measurement, דלוק כברירת מחדל בנכס).
+ */
+function GoogleAnalytics({ id }: { id: string }) {
+  if (process.env.VERCEL_ENV !== "production") return null;
+  return (
+    <>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />
+      <Script id="ga4" strategy="afterInteractive">
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}');`}
+      </Script>
+      <TrackClicks />
+    </>
+  );
+}
+
+function FacebookPixel({ id: FB_PIXEL_ID }: { id: string }) {
   return (
     <>
       <Script id="fb-pixel" strategy="afterInteractive">
