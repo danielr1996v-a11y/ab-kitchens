@@ -4,6 +4,7 @@ import LeadForm from "@/components/LeadForm";
 import { notFound, permanentRedirect } from "next/navigation";
 import Reveal from "@/components/Reveal";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { renderRichText } from "@/lib/richText";
 import { getArticles, getRedirect } from "@/lib/site/data";
 import { getDraftDoc, getPage } from "@/lib/site/pages";
 import { isEditing } from "@/lib/site/editMode";
@@ -131,8 +132,10 @@ export default async function Page({ params }: Props) {
               <h2 className="apage__heading">{block.heading}</h2>
             )}
             {block.paragraphs.map((p) => (
+              /* ⚠️ 2.12: המערכת מבטיחה "**מילים בין כוכביות** יוצגו מודגשות",
+                 אבל כאן הפסקה הודפסה כמו שהיא - והכוכביות הופיעו באתר */
               <p className="apage__p" key={p.slice(0, 28)}>
-                {p}
+                {renderRichText(p)}
               </p>
             ))}
           </section>

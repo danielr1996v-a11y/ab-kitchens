@@ -38,18 +38,29 @@ export async function uploadImage(file: File): Promise<MediaItem> {
   const input = Buffer.from(await file.arrayBuffer());
   if (!sniff(input)) throw new HttpError(415, "אפשר להעלות רק תמונות JPG, PNG, WebP או AVIF");
 
+  /* ⚠️ 2.12: שני כשלים שונים קיבלו עד עכשיו אותה הודעה ואף אחד מהם
+     לא נרשם. באתר החי **כל** תמונה נכשלה (0 העלאות מאז 10.11), וזה
+     נראה כמו "קובץ פגום" במקום כמו תקלה בשרת. עכשיו: ספרייה שלא
+     נטענה = 500 ונרשמת; קובץ שלא נקרא = 415 ונרשם */
+  let sharp: typeof import("sharp").default;
+  try {
+    /* טעינה רק כאן ולא בראש הקובץ (9.11): הקובץ נטען בכל בקשה של
+       /api/admin, ו-sharp שלא נטען ב-Vercel הפיל גם את הכניסה */
+    sharp = (await import("sharp")).default;
+  } catch (e) {
+    console.error("[media] sharp failed to load", e);
+    throw new HttpError(500, "תקלה בשרת בעיבוד תמונות. התמונה תקינה - פנו לדניאל");
+  }
+
   let out: { data: Buffer; info: OutputInfo };
   try {
-    /* ⚠️ טעינה רק כאן ולא בראש הקובץ (9.11): הקובץ נטען בכל בקשה של
-       /api/admin, ו-sharp שלא נטען ב-Vercel הפיל גם את הגדרת הסיסמה
-       והכניסה. עכשיו תקלה ב-sharp פוגעת רק בהעלאת תמונה */
-    const sharp = (await import("sharp")).default;
     out = await sharp(input, { limitInputPixels: 60_000_000 })
       .rotate()
       .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 })
       .toBuffer({ resolveWithObject: true });
-  } catch {
+  } catch (e) {
+    console.error("[media] sharp failed to process", e);
     throw new HttpError(415, "לא הצלחנו לקרוא את התמונה. נסו לשמור אותה מחדש כ-JPG");
   }
 
