@@ -1,5 +1,6 @@
 import { site } from "@/lib/content";
 import { track, trackPixel } from "@/lib/track";
+import { campaignLabel } from "@/lib/attribution";
 
 /**
  * פנייה מהאתר - החוזה המשותף בין הטפסים לשרת.
@@ -55,7 +56,10 @@ const post = (body: unknown) =>
 export async function sendLead(input: LeadInput): Promise<LeadResult> {
   let saved: LeadSaved;
   try {
-    saved = (await (await post({ ...input, page: window.location.href })).json()) as LeadSaved;
+    /* campaign - מאיפה הגיע הגולש (4.12.26). בלי מקור: "אורגני" */
+    saved = (await (
+      await post({ ...input, page: window.location.href, campaign: campaignLabel() })
+    ).json()) as LeadSaved;
   } catch {
     saved = { ok: true, id: null, to: site.email };
   }

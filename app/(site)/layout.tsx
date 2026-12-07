@@ -7,6 +7,7 @@ import FloatingActions from "@/components/FloatingActions";
 import AccessibilityMenu from "@/components/AccessibilityMenu";
 import SmoothScroll from "@/components/SmoothScroll";
 import Schema from "@/components/Schema";
+import AttributionBridge from "@/components/AttributionBridge";
 
 /**
  * הלייאאוט של האתר עצמו - הדר, פוטר וכפתור צף.
@@ -35,6 +36,8 @@ export default function SiteLayout({
       <FloatingActions />
       <AccessibilityMenu />
       <Analytics />
+      {/* מקור הכניסה (utm/gclid) ותווית המודעה בוואטסאפ - גם בתצוגה מקדימה */}
+      <AttributionBridge />
       {/* כלי פנימי - לא מרנדר כלום עד שמפעילים אותו ב-Ctrl+Shift+D */}
       <DevInspector />
     </>

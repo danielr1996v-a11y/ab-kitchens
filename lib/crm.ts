@@ -15,6 +15,8 @@ export type CrmLead = {
   email: string;
   message: string;
   page: string;
+  /** מקור הכניסה: "google-ads", "facebook / paid_social / kitchens_jlm", או "אורגני" */
+  campaign: string;
 };
 
 export async function sendToCrm(lead: CrmLead): Promise<void> {

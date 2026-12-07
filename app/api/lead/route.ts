@@ -82,10 +82,11 @@ export async function POST(request: Request) {
     console.error("[lead] save failed", e);
   }
 
-  /* שולחים ל-CRM רק פנייה שנשמרה. כתובת העמוד מגיעה מהדפדפן ונחתכת */
+  /* שולחים ל-CRM רק פנייה שנשמרה. כתובת העמוד והמקור מגיעים מהדפדפן ונחתכים */
   if (id) {
     const page = typeof body.page === "string" ? body.page.slice(0, 300) : "";
-    await sendToCrm({ name, phone: phone.replace(/\D/g, ""), email: "", message, page });
+    const campaign = String(body.campaign ?? "").trim().slice(0, 160) || "אורגני";
+    await sendToCrm({ name, phone: phone.replace(/\D/g, ""), email: "", message, page, campaign });
   }
 
   return json({ ok: true, id, to: await leadEmail() });
