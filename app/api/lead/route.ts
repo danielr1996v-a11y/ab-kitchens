@@ -3,6 +3,7 @@ import { site } from "@/lib/content";
 import { markEmailed, saveLead } from "@/lib/admin/leads";
 import { rateLimit } from "@/lib/admin/session";
 import { getSettings } from "@/lib/admin/settings";
+import { sendToCrm } from "@/lib/crm";
 
 /**
  * POST /api/lead - שומר כל פנייה מהאתר במערכת (מסך "פניות").
@@ -79,6 +80,12 @@ export async function POST(request: Request) {
     id = await saveLead({ name, phone, message, source });
   } catch (e) {
     console.error("[lead] save failed", e);
+  }
+
+  /* שולחים ל-CRM רק פנייה שנשמרה. כתובת העמוד מגיעה מהדפדפן ונחתכת */
+  if (id) {
+    const page = typeof body.page === "string" ? body.page.slice(0, 300) : "";
+    await sendToCrm({ name, phone: phone.replace(/\D/g, ""), email: "", message, page });
   }
 
   return json({ ok: true, id, to: await leadEmail() });
